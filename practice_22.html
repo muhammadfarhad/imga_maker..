@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Image_Maker</title>
+
+<style>
+/* 🌈 Smooth rainbow animated background */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+
+  background: linear-gradient(
+    270deg,
+    #ff0000,
+    #ff7a00,
+    #ffee00,
+    #00ff2a,
+    #00c3ff,
+    #2f00ff,
+    #ff00e6
+  );
+
+  background-size: 1400% 1400%;
+  animation: rainbow 25s ease infinite;
+}
+
+@keyframes rainbow {
+  0% {background-position:0% 50%;}
+  50% {background-position:100% 50%;}
+  100% {background-position:0% 50%;}
+}
+
+/* 🏔️ Mountains (light + smooth SVG layer) */
+body::before {
+  content: "";
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 45%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23000000' fill-opacity='0.25' d='M0,256L80,224C160,192,320,128,480,128C640,128,800,192,960,208C1120,224,1280,192,1360,176L1440,160L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+  background-size: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 20px;
+  font-size: 34px;
+  font-weight: bold;
+  color: white;
+  text-shadow: 2px 2px 6px black;
+  position: relative;
+  z-index: 2;
+}
+
+/* Container */
+#container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Card */
+.card {
+  width: 180px;
+  margin: 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: scale(1.05);
+}
+
+/* Image */
+.card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+
+/* Button */
+.card button {
+  width: 100%;
+  padding: 8px;
+  border: none;
+  cursor: pointer;
+  background: white;
+  font-weight: bold;
+}
+
+.card button:hover {
+  background: #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<header>🌈 Image_Maker 🏔️</header>
+
+<div id="container"></div>
+
+<script>
+let index = 0;
+
+/* BIG IMAGE COLLECTION (infinite feel) */
+const images = [
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+  "https://images.unsplash.com/photo-1502877338535-766e1452684a",
+  "https://images.unsplash.com/photo-1506744038136-46273834b3fb",
+  "https://images.unsplash.com/photo-1491553895911-0055eca6402d",
+  "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+  "https://images.unsplash.com/photo-1472214103451-9374bd1c798e",
+  "https://images.unsplash.com/photo-1483721310020-03333e577078",
+  "https://images.unsplash.com/photo-1518837695005-2083093ee35b",
+  "https://images.unsplash.com/photo-1500534623283-312aade485b7",
+  "https://images.unsplash.com/photo-1508610048659-a06b669e3321"
+];
+
+function createCard() {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const img = document.createElement("img");
+  img.src = images[index % images.length] + "?auto=format&fit=crop&w=500&q=60";
+
+  const btn = document.createElement("button");
+  btn.innerText = "⬇ Download";
+
+  btn.onclick = async () => {
+    const res = await fetch(img.src);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "image.jpg";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  card.appendChild(img);
+  card.appendChild(btn);
+
+  return card;
+}
+
+function loadMore() {
+  const container = document.getElementById("container");
+
+  for (let i = 0; i < 15; i++) {
+    container.appendChild(createCard());
+    index++;
+  }
+}
+
+/* initial load */
+loadMore();
+
+/* infinite scroll */
+window.addEventListener("scroll", () => {
+  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 200) {
+    loadMore();
+  }
+});
+</script>
+
+</body>
+</html>
